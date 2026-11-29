@@ -117,11 +117,11 @@ body.side-hidden #side{display:none}
 /* 고르는 버튼 묶음(목차 탭 · 검색 결과 탭 · 글자 크기):
    회색 판 위에 고른 칸만 흰 칸 + 진한 글자. 강조색은 쓰지 않는다 */
 .toc-tabs,.sr-tabs{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; padding:3px; border-radius:10px; background:var(--row)}
-.text-size-options{display:flex; gap:3px; padding:3px; border-radius:9px; background:var(--row)}
+.text-size-options{display:flex; gap:3px; padding:3px; border-radius:10px; background:var(--row)}
 .toc-tab,.sr-tab,.text-size-option{border:0; border-radius:8px; background:transparent; color:var(--sub); cursor:pointer}
 .toc-tab{min-height:38px; padding:0 1px; white-space:nowrap; font-size:var(--fs-s); font-weight:700}
 .sr-tab{display:flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:0 4px; white-space:nowrap; font:inherit; font-size:var(--fs-s); font-weight:700}
-.text-size-option{min-width:44px; height:34px; padding:0 8px; border-radius:7px; font-weight:700}
+.text-size-option{min-width:44px; height:34px; padding:0 8px; font-weight:700}
 .text-size-option[data-size="small"]{font-size:var(--fs-m)}
 .text-size-option[data-size="medium"]{font-size:var(--fs-l)}
 .text-size-option[data-size="large"]{font-size:var(--fs-xl)}
@@ -253,7 +253,7 @@ td div+div{margin-top:3px}
 
 /* ========== 7. 시음노트·기물노트 글 ========== */
 /* 기본 정보(시음·기물 공통): 두 칸씩 나란히(이름 위 · 값 아래). 가격과 홀수로 남는 마지막 칸은 한 줄을 다 쓴다(class="full") */
-.tasting-facts{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; margin:0 0 24px; background:var(--line); border:1px solid var(--line); border-radius:12px; overflow:hidden}
+.tasting-facts{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; margin:0 0 24px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden}
 .tasting-facts>div{min-width:0; padding:10px 14px; background:var(--surface)}
 .tasting-facts>div.full{grid-column:1/-1}
 .tasting-facts dt{margin:0; font-size:calc(var(--fs-s) * var(--rs)); line-height:1.5; color:var(--sub)}
@@ -265,7 +265,7 @@ td div+div{margin-top:3px}
 .tasting-gallery figure:only-child{grid-column:1/-1}
 .tasting-gallery img{display:block; width:100%; height:auto; border-radius:10px}
 .gimul-photo{position:relative; max-width:440px; margin:0 0 10px}
-.gimul-photo img{display:block; width:100%; aspect-ratio:4 / 3; object-fit:contain; border-radius:12px; background:var(--row)}
+.gimul-photo img{display:block; width:100%; aspect-ratio:4 / 3; object-fit:contain; border-radius:10px; background:var(--row)}
 .gimul-photo img[role="button"]{cursor:pointer}
 .gimul-count{position:absolute; right:10px; bottom:10px; padding:2px 10px; border-radius:999px; background:var(--surface); color:var(--ink); font-size:var(--fs-s); font-weight:700; font-variant-numeric:tabular-nums}
 .gimul-thumbs{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 20px}
@@ -335,8 +335,8 @@ body.at-home.home-searching #homeSearch{margin-top:0}
 .sr-sec:first-child{border-top:0}
 .sr-sec-t{display:block; width:100%; padding:0; border:0; background:none; color:var(--sub); font:inherit; font-size:calc(var(--fs-s) * var(--ts)); font-weight:700; line-height:1.5; text-align:left; cursor:pointer}
 .sr-sec-t.cur{color:var(--accent)}
-.sr-sep{margin:0 5px; color:var(--line)}
-.sr-hit{display:block; width:100%; margin-top:4px; padding:4px 6px 4px 12px; border:0; border-radius:6px; background:none; color:var(--ink); font:inherit; font-size:calc(var(--fs-s) * var(--ts)); line-height:1.6; text-align:left; cursor:pointer; overflow-wrap:anywhere}
+.sr-sep{margin:0 5px; color:var(--sub)}
+.sr-hit{display:block; width:100%; margin-top:4px; padding:4px 6px 4px 12px; border:0; border-radius:8px; background:none; color:var(--ink); font:inherit; font-size:calc(var(--fs-s) * var(--ts)); line-height:1.6; text-align:left; cursor:pointer; overflow-wrap:anywhere}
 .sr-hit.cur{background:var(--accent-soft)}
 .sr-hit-h{font-weight:700}
 .sr-k{color:var(--sub)}
