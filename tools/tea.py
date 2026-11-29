@@ -227,6 +227,8 @@ def check(d=None, verbose=True):
         text_ok(w, x['label'])
         if not x['label']:
             E(w, '이름(label)이 비어 있음')
+        if re.search(r'[()]', x['label']):
+            E(w, "시음노트 제목에는 괄호를 쓰지 않음(등급·다류로 구별할 때는 '노만아 단주', '맹송 숙차'처럼 이름 뒤에 띄어 씀)")
         if not re.fullmatch(r'(\d{4})?', x['year']):
             E(w, "year는 '2026'처럼 숫자 4자리(모르면 빈칸): %r" % x['year'])
         if x['season'] not in SEASONS:
