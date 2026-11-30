@@ -116,6 +116,13 @@ def _html_problems(s, allowed):
     return probs
 
 
+# 연대기 연도 칸에 쓸 수 있는 꼴
+CHR_YEAR = re.compile(r'(기원전 )?\d{1,4}년(경| 이전| 이후)?'
+                      r'|(기원전 )?\d{1,4}~(기원후 )?\d{1,4}년(경)?'
+                      r'|\d{3,4}(~\d{3,4})?년대( (전반|초반|중반|중후반|후반))?'
+                      r'|\d{1,2}세기( (전반|초반|중반|후반))?'
+                      r'|\d{4}년 \d{1,2}월( \d{1,2}일)?')
+
 # 자주 틀리는 표기 → 바른 표기. 검사 도구가 '주의'로 알려 준다(새 오타를 찾으면 여기에 더한다)
 TYPOS = [('됬', '됐'), ('몇일', '며칠'), ('금새', '금세'), ('뉘양스', '뉘앙스'), ('헷깔', '헷갈'), ('모자르', '모자라'),
          ('초콜렛', '초콜릿'), ('뒷통수', '뒤통수'), ('뒷쪽', '뒤쪽'), ('설겆이', '설거지'), ('희안', '희한'), ('역활', '역할'),
@@ -169,9 +176,15 @@ def check(d=None, verbose=True):
             at = '%s #%d(%s)' % (w, n, b.get('k'))
             k = b.get('k')
             if k in ('h1', 'h2', 'h3', 'h4'):
-                if sorted(b.keys()) != ['k', 'text']:
-                    E(at, '제목 블록은 k·text만')
+                keys = sorted(b.keys())
+                if keys != ['k', 'text'] and not (w == 'chr' and k == 'h1' and keys == ['k', 'text', 'years']):
+                    E(at, '제목 블록은 k·text만(연대기 시대 제목만 years를 더 둘 수 있음)')
                     continue
+                # 연대기 시대 제목: 이름만 쓰고 연도는 years 칸에(화면에는 이름 옆 회색 작은 글씨로 보인다)
+                if 'years' in b and not re.fullmatch(r'~?\d{1,4}(~(\d{1,4}|현재))?', b['years']):
+                    E(at, "시대 연도(years)는 '960~1368' · '1996~현재' · '~907' 꼴: %r" % b['years'])
+                if w == 'chr' and k == 'h1' and re.search(r'\([^()]*\d[^()]*\)\s*$', b['text']):
+                    E(at, '시대 제목 뒤에 연도를 괄호로 붙이지 않음 — years 칸에 적는다: ' + b['text'][:30])
                 text_ok(at, b['text'])
                 if '<' in b['text'] or '&amp;' in b['text']:
                     E(at, '제목 text는 보통 글 그대로(태그·&amp; 없이)')
@@ -223,6 +236,12 @@ def check(d=None, verbose=True):
                     E(at, '표의 줄마다 칸 수가 다름: %s' % cols)
                 if re.search(r'<td>(?!<div|</td>)|<th>(?!<div><b>)', h):
                     E(at, '칸 안의 글은 <div>…</div>로 감쌈(머리칸은 <div><b>…</b></div>, 빈칸은 <td></td>)')
+                # 연대기 연도 칸은 정해진 꼴만(시대 이름·연호·괄호·줄인 숫자는 쓰지 않고, 연호·시대 이름은 내용 앞에 적는다)
+                if w == 'chr':
+                    for r in rows[1:]:
+                        m = re.match(r'<td><div>(.*?)</div>', r)
+                        if not m or not CHR_YEAR.fullmatch(m.group(1)):
+                            E(at, '연대기 연도 칸 꼴이 다름: %r (1729년 · 1839~1842년 · 1825년경 · 1800년대 후반 · 9세기 후반 · 1904년 이전 · 1949년 10월 1일)' % (m.group(1) if m else r[:30]))
             else:
                 E(at, '모르는 블록 종류: %r' % k)
 
