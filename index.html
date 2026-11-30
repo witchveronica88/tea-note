@@ -204,7 +204,7 @@ h1.b:has(.lesson-toggle){margin:22px 0 14px}
 .lesson-toggle .era-y{font-size:calc(var(--fs-s) * var(--rs))}
 .lesson-toggle-arrow{flex:0 0 auto; font-size:calc(var(--fs-s) * var(--rs)); color:var(--sub); transition:transform .15s}
 .sec1.collapsed .lesson-toggle-arrow{transform:rotate(-90deg)}
-.sec1.collapsed>.b:not(h1),.sec1.collapsed>.sec2,.sec1.collapsed>.tbl-wrap,.sec1.collapsed>.note,.sec1.collapsed>.pager{display:none}
+.sec1.collapsed>.b:not(h1),.sec1.collapsed>.sec2,.sec1.collapsed>.tbl-wrap,.sec1.collapsed>.note{display:none}
 /* 시음노트의 '테이스팅 기록'처럼 접지 않는 제목 */
 .sec1:not([data-collapsible])>h1.b{padding-bottom:10px; border-bottom:1px solid var(--line)}
 
@@ -1027,27 +1027,21 @@ function render(docId, scrollMode){
     return '<nav class="pager" aria-label="이전·다음 글">'+one(prev,'prev')+one(next,'next')+'</nav>';
   };
   const isLessonKind=doc.kind!=='tasting' && doc.kind!=='gimul';
-  const h1List=[]; doc.blocks.forEach(function(b,i){ if(b.k==='h1') h1List.push(i); });
-  const secPager=function(i){
-    if(!isLessonKind) return '';
-    const k=h1List.indexOf(i), li=LESSON_DATA.indexOf(doc);
-    const inDoc=function(j){ return {doc:doc.id, idx:j, label:cleanText(doc.blocks[j].text)}; };
-    const other=function(d,last){
-      let j=-1; d.blocks.forEach(function(b,x){ if(b.k==='h1' && (last || j<0)) j=x; });
-      return j<0 ? null : {doc:d.id, idx:j, where:d.label, label:cleanText(d.blocks[j].text)};
-    };
-    const prev = k>0 ? inDoc(h1List[k-1]) : (li>0 ? other(LESSON_DATA[li-1],true) : null);
-    const next = k<h1List.length-1 ? inDoc(h1List[k+1]) : (li>=0 && li<LESSON_DATA.length-1 ? other(LESSON_DATA[li+1],false) : null);
-    return pagerHtml(prev,next);
+  // 글 끝의 이전·다음은 글 전체 끝에 하나만: 시음노트·기물노트는 이웃 글로, 수업노트는 이웃 Part로.
+  // 강(시대) 사이에는 두지 않는다(한 페이지 안에서 바로 아래가 다음 강·시대 제목이라 겹친다). 연대기는 한 편이라 두지 않는다
+  const docPager=function(){
+    const list = doc.kind==='tasting' ? TASTING_DATA : doc.kind==='gimul' ? GIMUL_DATA : (doc.id==='chr' ? [] : LESSON_DATA);
+    const k=list.indexOf(doc); if(k<0) return '';
+    const mk=function(d){ return d ? {doc:d.id, idx:null, label:d.label} : null; };
+    return pagerHtml(mk(list[k-1]), mk(list[k+1]));
   };
-  let openH2 = false, openH1 = false, lessonNumber = 0, lastH1 = -1;
+  let openH2 = false, openH1 = false, lessonNumber = 0;
   // 내용이 없으면 제목만 덩그러니 남지 않게 한다(시음노트의 '테이스팅 기록'처럼 제목 하나뿐인 경우)
   const shownBlocks = doc.blocks.some(b=>b.k!=='h1') ? doc.blocks : (isLessonKind ? doc.blocks : []);
   shownBlocks.forEach((b,i)=>{
     if(b.k==='h1'){
       if(openH2){ h+='</div>'; openH2=false; }
-      if(openH1){ h+=secPager(lastH1)+'</div>'; }
-      lastH1=i;
+      if(openH1){ h+='</div>'; }
       const collapsible=doc.kind!=='tasting' && doc.kind!=='gimul';
       h += '<div class="sec1'+(collapsible && !isSecOpen(doc.id,i)?' collapsed':'')+'" data-h1="'+i+'"'+(collapsible?' data-collapsible':'')+'>';
       openH1 = true;
@@ -1079,12 +1073,8 @@ function render(docId, scrollMode){
     h += '<p class="b '+ic+' '+(b.bul?'bul':'')+'"'+id+'>'+b.html+'</p>';
   });
   if(openH2) h += '</div>';
-  if(openH1) h += secPager(lastH1)+'</div>';
-  if(!isLessonKind){
-    const list=doc.kind==='tasting' ? TASTING_DATA : GIMUL_DATA, k=list.indexOf(doc);
-    const mk=function(d){ return d ? {doc:d.id, idx:null, label:d.label} : null; };
-    h += pagerHtml(mk(list[k-1]), mk(list[k+1]));
-  }
+  if(openH1) h += '</div>';
+  h += docPager();
 
   inner.dataset.doc = doc.id;
   inner.innerHTML = h;
